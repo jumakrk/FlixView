@@ -4,10 +4,26 @@ on:
   push:
     tags:
       - 'v*' # Trigger on version tags like v0.1.0
-  workflow_dispatch: # Allow manual triggering
+  # Rebuild one platform into the existing draft release for the version in
+  # package.json, for example when GitHub has no macOS runner free for a
+  # tagged build. Run it from the branch whose app code matches the tag.
+  workflow_dispatch:
+    inputs:
+      os:
+        description: Runner to build on
+        required: true
+        default: macos-15-intel
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-latest
+          - windows-latest
+          - ubuntu-latest
 
 jobs:
   create_release:
+    # Tag builds only: a manual rebuild publishes into the draft that exists.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,12 +37,14 @@ jobs:
 
   release:
     needs: create_release
+    # Also runs when create_release was skipped (manual rebuild).
+    if: ${{ !cancelled() && needs.create_release.result != 'failure' }}
     permissions:
       contents: write
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.os)) || fromJSON('["macos-latest", "ubuntu-latest", "windows-latest"]') }}
 
     runs-on: ${{ matrix.os }}
 
