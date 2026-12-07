@@ -27,6 +27,9 @@ Trailers on every details page, subtitles from the start, cleaner cards and a sm
 * Going offline now shows a small notice at the bottom instead of covering the whole app
 * You're told when you're back online
 
+### 🍎 Intel Macs
+* FlixView now runs on Intel Macs too. Pick "Intel Mac" on the website's macOS download
+
 ### 🐞 Fixes
 * Hovering the home page banner no longer stops or resets its timer
 * Pressing Space on a details page no longer scrolls the page

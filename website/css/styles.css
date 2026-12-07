@@ -1026,6 +1026,11 @@ code { font-family: var(--mono); font-size: 0.9em; color: var(--mint); }
 .dl__name { font-size: clamp(26px, 3vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 .dl__req { margin-top: 8px; color: var(--text-2); }
 .dl__btn { margin-top: 28px; }
+/* Two downloads side by side (macOS: Apple Silicon and Intel). */
+.dl__pair { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.dl__pair .dl__btn { margin-top: 0; }
+.dl__hint { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--text-3); max-width: 46ch; }
+.dl__hint b { color: var(--text-2); font-weight: 600; }
 .dl__file { margin-top: 12px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; word-break: break-all; }
 
 .steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: 18px; align-content: start; }

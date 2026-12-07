@@ -1,7 +1,7 @@
 # 🍿 FlixView
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.20-blueviolet.svg)](https://github.com/jumakrk/FlixView/releases)
+[![Version](https://img.shields.io/badge/version-0.1.21-blueviolet.svg)](https://github.com/jumakrk/FlixView/releases)
 [![Build Status](https://github.com/jumakrk/FlixView/actions/workflows/build.yml/badge.svg)](https://github.com/jumakrk/FlixView/actions)
 [![Checks](https://github.com/jumakrk/FlixView/actions/workflows/checks.yml/badge.svg)](https://github.com/jumakrk/FlixView/actions/workflows/checks.yml)
 
@@ -9,15 +9,16 @@
 
 ---
 
-## 🚀 Direct Downloads (v0.1.20)
+## 🚀 Direct Downloads (v0.1.21)
 
 Get the latest version of FlixView directly for your platform:
 
 | Platform | Download Link |
 | :--- | :--- |
-| **Windows** | [📥 Download .exe](https://github.com/jumakrk/FlixView/releases/download/v0.1.20/FlixView-Setup-0.1.20.exe) |
-| **macOS (Silicon)** | [📥 Download .dmg](https://github.com/jumakrk/FlixView/releases/download/v0.1.20/FlixView-0.1.20-arm64.dmg) |
-| **Linux** | [📥 Download .AppImage](https://github.com/jumakrk/FlixView/releases/download/v0.1.20/FlixView-0.1.20.AppImage) |
+| **Windows** | [📥 Download .exe](https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-Setup-0.1.21.exe) |
+| **macOS (Apple Silicon)** | [📥 Download .dmg](https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-0.1.21-arm64.dmg) |
+| **macOS (Intel)** | [📥 Download .dmg](https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-0.1.21.dmg) |
+| **Linux** | [📥 Download .AppImage](https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-0.1.21.AppImage) |
 
 Or browse [all releases](https://github.com/jumakrk/FlixView/releases).
 

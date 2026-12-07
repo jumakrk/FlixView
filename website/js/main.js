@@ -15,9 +15,10 @@
 
   // Direct downloads, used until (or unless) GitHub reports a newer release.
   var FALLBACK_ASSETS = {
-    windows: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.20/FlixView-Setup-0.1.20.exe', name: 'FlixView-Setup-0.1.20.exe', size: 0 },
-    mac: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.20/FlixView-0.1.20-arm64.dmg', name: 'FlixView-0.1.20-arm64.dmg', size: 0 },
-    linux: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.20/FlixView-0.1.20.AppImage', name: 'FlixView-0.1.20.AppImage', size: 0 },
+    windows: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-Setup-0.1.21.exe', name: 'FlixView-Setup-0.1.21.exe', size: 0 },
+    mac: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-0.1.21-arm64.dmg', name: 'FlixView-0.1.21-arm64.dmg', size: 0 },
+    macIntel: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-0.1.21.dmg', name: 'FlixView-0.1.21.dmg', size: 0 },
+    linux: { url: 'https://github.com/jumakrk/FlixView/releases/download/v0.1.21/FlixView-0.1.21.AppImage', name: 'FlixView-0.1.21.AppImage', size: 0 },
   };
 
   var root = document.documentElement;
@@ -552,7 +553,24 @@
   }
 
   var os = detectOS();
-  var assets = { windows: FALLBACK_ASSETS.windows, mac: FALLBACK_ASSETS.mac, linux: FALLBACK_ASSETS.linux };
+  var assets = { windows: FALLBACK_ASSETS.windows, mac: FALLBACK_ASSETS.mac, macIntel: FALLBACK_ASSETS.macIntel, linux: FALLBACK_ASSETS.linux };
+
+  // Which Mac: Chromium browsers can report the CPU architecture ("arm" or
+  // "x86"); Safari and Firefox cannot, and then Apple Silicon (every Mac sold
+  // since 2020) stays the main choice, with Intel next to it.
+  var macIntel = false;
+  function assetFor(name) { return name === 'mac' && macIntel ? assets.macIntel : assets[name]; }
+  function paintMacChoice() {
+    var pair = $('[data-mac-pair]');
+    if (!pair) return;
+    var arm = $('[data-download="mac"]', pair);
+    var intel = $('[data-download="macIntel"]', pair);
+    arm.classList.toggle('btn--sand', !macIntel);
+    arm.classList.toggle('btn--ghost', macIntel);
+    intel.classList.toggle('btn--sand', macIntel);
+    intel.classList.toggle('btn--ghost', !macIntel);
+    if (macIntel) pair.insertBefore(intel, arm);
+  }
 
   var formatSize = function (b) { return b ? Math.round(b / 1048576) + ' MB' : ''; };
   var formatDate = function (iso) {
@@ -595,7 +613,11 @@
     selectOS('windows');
   }
 
+  var currentVersion = '';
+  // Called with the release version, or with nothing to repaint as before.
   function paintPrimary(version) {
+    if (version !== undefined) currentVersion = version;
+    version = currentVersion;
     var known = OS_NAMES[os];
     $$('[data-primary-download]').forEach(function (btn) {
       var label = btn.querySelector('[data-primary-label]');
@@ -603,7 +625,7 @@
       if (known) {
         label.textContent = 'Download for ' + known;
         icon.innerHTML = OS_ICONS[os];
-        btn.href = assets[os].url;
+        btn.href = assetFor(os).url;
       } else {
         label.textContent = os === 'mobile' ? 'Get it for your computer' : 'Download free';
         icon.innerHTML = OS_ICONS.download;
@@ -614,7 +636,7 @@
     if (meta) {
       var bits = [];
       if (version) bits.push(version);
-      if (known && assets[os].size) bits.push(formatSize(assets[os].size));
+      if (known && assetFor(os).size) bits.push(formatSize(assetFor(os).size));
       bits.push(known ? 'Free and open source' : 'Free for Windows, macOS and Linux');
       meta.textContent = bits.join(' · ');
     }
@@ -628,7 +650,8 @@
         if (n.indexOf('.blockmap') > -1) return;
         var item = { url: a.browser_download_url, size: a.size, name: a.name };
         if (/\.exe$/.test(n)) assets.windows = item;
-        else if (/\.dmg$/.test(n)) assets.mac = item;
+        else if (/arm64\.dmg$/.test(n)) assets.mac = item;
+        else if (/\.dmg$/.test(n)) assets.macIntel = item;
         else if (/\.appimage$/.test(n)) assets.linux = item;
       });
     }
@@ -656,6 +679,14 @@
   }
 
   paintPrimary('');
+  if (os === 'mac' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(['architecture']).then(function (v) {
+      if (v.architecture !== 'x86') return;
+      macIntel = true;
+      paintMacChoice();
+      paintPrimary();
+    }).catch(function () { /* not available */ });
+  }
   (function fetchRelease() {
     try {
       var raw = JSON.parse(localStorage.getItem(RELEASE_CACHE) || 'null');
