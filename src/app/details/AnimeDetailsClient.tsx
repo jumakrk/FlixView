@@ -25,6 +25,9 @@ import AnimeEpisodeList from '@/components/AnimeEpisodeList';
 import SectionRow from '@/components/SectionRow';
 import ExpandableDescription from '@/components/ExpandableDescription';
 import { Reveal } from '@/components/ui/Reveal';
+import HeroTrailer, { type TrailerPhase } from '@/components/HeroTrailer';
+import { pickAniListTrailer } from '@/lib/youtube';
+import { cn } from '@/lib/utils';
 
 export default function AnimeDetailsClient({ id }: { id: string }) {
     const [media, setMedia] = useState<AniListMedia | null>(null);
@@ -32,12 +35,16 @@ export default function AnimeDetailsClient({ id }: { id: string }) {
     const [logoPath, setLogoPath] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
+    const [trailerPhase, setTrailerPhase] = useState<TrailerPhase>('idle');
+    const [trailerPeek, setTrailerPeek] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
 
         async function load() {
             setLoading(true);
+            setTrailerPhase('idle');
+            setTrailerPeek(false);
             setNotFound(false);
             setLogoPath(null);
             try {
@@ -117,10 +124,20 @@ export default function AnimeDetailsClient({ id }: { id: string }) {
             <BackButton className={styles.backButton} />
 
             {/* Hero Section */}
-            <div className={styles.hero}>
+            <div className={cn(
+                styles.hero,
+                trailerPhase === 'playing' && styles.trailerPlaying,
+                trailerPeek && styles.trailerPeek,
+            )}>
                 <div
                     className={styles.backdrop}
                     style={{ backgroundImage: `url(${resolveImageUrl(backdrop, 'original')})` }}
+                />
+                <HeroTrailer
+                    key={`anime-${id}`}
+                    videoKey={pickAniListTrailer(media.trailer)}
+                    onPhaseChange={setTrailerPhase}
+                    onPeekChange={setTrailerPeek}
                 />
                 <div className={styles.overlay} />
 
@@ -168,11 +185,17 @@ export default function AnimeDetailsClient({ id }: { id: string }) {
                         <span className={styles.badge}>{movie ? 'Anime Movie' : 'Anime'}</span>
                     </div>
 
-                    <ExpandableDescription
-                        text={stripAnimeHtml(media.description)}
-                        title={title}
-                        className={styles.overview}
-                    />
+                    {/* Steps aside while a trailer plays; the logo, the rating
+                        row and the buttons stay. */}
+                    <div className={styles.overviewWrap}>
+                        <div className={styles.overviewInner}>
+                            <ExpandableDescription
+                                text={stripAnimeHtml(media.description)}
+                                title={title}
+                                className={styles.overview}
+                            />
+                        </div>
+                    </div>
 
                     <div className={styles.mainActions}>
                         <div className="flex flex-col w-full max-w-md">

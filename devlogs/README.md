@@ -7,6 +7,7 @@ The short, user-facing version of each release is in
 
 | Version | Released | Highlights |
 | :--- | :--- | :--- |
+| [v0.1.21](v0.1.21.md) | 7 December 2026 | Hero trailers on details pages, English subtitles by default, offline toast, search Enter opens all results, cleaner poster cards |
 | [v0.1.20](v0.1.20.md) | 23 November 2026 | Scroll performance, nested smooth scrolling, pinned filter bars, new Trending page, macOS updater without Squirrel |
 
 Versions before v0.1.20 predate these logs. Their changes are in the git

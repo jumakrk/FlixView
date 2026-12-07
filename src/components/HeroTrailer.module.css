@@ -1,0 +1,146 @@
+/* The trailer sits between the backdrop (z 1) and the hero shading (z 2), so
+   the details keep their gradient for legibility. It is invisible while it
+   loads and fades in over the backdrop once playing. */
+.stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    /* The page colour, so the faded bottom of the video (see .screen) melts
+       into the page below rather than into black. */
+    background: var(--background);
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-out);
+    pointer-events: none;
+}
+
+.stageOn {
+    opacity: 1;
+}
+
+/* Holds the video. Its bottom is faded with a mask on the video itself:
+   on Windows, Chromium can hand a playing video to the GPU as an overlay,
+   and gradients merely drawn on top of it (the hero shading) then fail to
+   cover it, leaving a hard edge at the bottom of the hero. A mask is applied
+   to the picture, so it holds whatever the compositor does. A light lift in
+   brightness, as trailers are often graded dark. */
+.screen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.75) 72%, rgba(0, 0, 0, 0.35) 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.75) 72%, rgba(0, 0, 0, 0.35) 86%, transparent 100%);
+    filter: brightness(1.08) saturate(1.06);
+}
+
+/* Cover the hero like the backdrop does (16:9 video, any hero shape), then
+   overscan a little so YouTube's own title bar and logo fall outside. */
+.stage iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 177.78cqh);
+    height: max(100cqh, 56.25cqw);
+    border: 0;
+    transform: translate(-50%, -50%) scale(1.22);
+    pointer-events: none;
+}
+
+/* Clicks anywhere on the picture pause or resume it. Above the shading (z 2),
+   and level with the details (z 3), which come later in the page and so stay
+   on top of it; while playing they let clicks through. */
+.clickLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* No focus ring around the whole picture (it is a click target, and Space or
+   K already pause it from the keyboard). */
+.clickLayer:focus,
+.clickLayer:focus-visible {
+    outline: none;
+}
+
+.controls {
+    position: absolute;
+    top: calc(var(--titlebar-height) + clamp(14px, 2.4vh, 30px));
+    right: 4%;
+    z-index: 20;
+    display: flex;
+    gap: 10px;
+    animation: controls-in 0.6s var(--ease-out) both;
+}
+
+@keyframes controls-in {
+    from { opacity: 0; transform: translateY(-8px); }
+}
+
+.control {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(240, 237, 228, 0.22);
+    border-radius: 50%;
+    background: rgba(4, 11, 10, 0.55);
+    color: var(--sand);
+    cursor: pointer;
+    transition: background 0.25s, border-color 0.25s, transform 0.25s var(--ease-out);
+}
+
+.control:hover {
+    background: rgba(4, 11, 10, 0.8);
+    border-color: rgba(240, 237, 228, 0.5);
+    transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage { transition: none; }
+}
+
+/* The pointer hides while it rests on a playing trailer, like a video player. */
+.pointerIdle {
+    cursor: none;
+}
+
+/* "Watch trailer" after it was closed or finished. */
+.replay {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px 0 15px;
+    border: 1px solid rgba(240, 237, 228, 0.22);
+    border-radius: 999px;
+    background: rgba(4, 11, 10, 0.55);
+    color: var(--sand);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: background 0.25s, border-color 0.25s, transform 0.25s var(--ease-out);
+}
+
+.replay:hover:not(:disabled) {
+    background: rgba(4, 11, 10, 0.8);
+    border-color: rgba(240, 237, 228, 0.5);
+    transform: scale(1.04);
+}
+
+.replay:disabled {
+    cursor: progress;
+    opacity: 0.85;
+}
+
+.spin {
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

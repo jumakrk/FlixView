@@ -126,6 +126,35 @@ function installNetworkGuards() {
         }
         callback({ cancel: false });
     });
+
+    installYouTubeIdentity(session.defaultSession);
+}
+
+// YouTube's embedded player requires every embedder to identify itself with
+// an HTTP Referer, and refuses with error 153 when there is none. Packaged
+// builds load the UI from app://-, which sends no Referer, so the details-page
+// trailers would never play. For desktop and WebView apps YouTube's rules say
+// to set the Referer to the app's own ID as an HTTPS URL ("API Client
+// Identity and Credentials" in its Required Minimum Functionality), so embed
+// requests without one are sent with https://com.flixview.app/. Dev builds on
+// http://localhost already send a Referer and are left alone. The adblocker
+// does not use onBeforeSendHeaders, so this listener is not replaced later.
+// Keep in step with "build.appId" in package.json (not read at runtime:
+// electron-builder may strip the build section from the packaged copy).
+const APP_ID = 'com.flixview.app';
+const YOUTUBE_REFERER = `https://${APP_ID}/`;
+const YOUTUBE_EMBEDS = [
+    'https://www.youtube-nocookie.com/embed/*',
+    'https://www.youtube.com/embed/*',
+];
+
+function installYouTubeIdentity(appSession) {
+    appSession.webRequest.onBeforeSendHeaders({ urls: YOUTUBE_EMBEDS }, (details, callback) => {
+        const headers = details.requestHeaders;
+        const hasReferer = Object.keys(headers).some(name => name.toLowerCase() === 'referer');
+        if (!hasReferer) headers.Referer = YOUTUBE_REFERER;
+        callback({ requestHeaders: headers });
+    });
 }
 
 // --- Popups as hidden decoys ---------------------------------------------

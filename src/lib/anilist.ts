@@ -42,6 +42,8 @@ export interface AniListMedia {
         color?: string | null;
     } | null;
     bannerImage?: string | null;
+    /** Promotional video; site is "youtube" or "dailymotion". */
+    trailer?: { id?: string | null; site?: string | null } | null;
     genres?: string[] | null;
     studios?: {
         nodes?: { id: number; name: string }[] | null;
@@ -95,6 +97,7 @@ const MEDIA_BY_ID_QUERY = `
     query AnimeById($id: Int) {
         Media(id: $id, type: ANIME) {
             ${MEDIA_FIELDS}
+            trailer { id site }
         }
     }
 `;

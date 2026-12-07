@@ -82,19 +82,17 @@ function ContinueWatchingCard({ record, className }: ContinueWatchingCardProps) 
                 )}
                 <div className={`${styles.overlay} opacity-100!`} />
 
-                <div className={`${styles.content} opacity-100! [transform:none]!`}>
+                <div className={`${styles.content} ${styles.contentStatic}`}>
                     <h3 className={styles.title}>{title}</h3>
-                    {episodic && (
-                        <p className="text-xs text-white/70 mt-1">
-                            {isAnime ? `E${resumeEpisode}` : `S${resumeSeason} E${resumeEpisode}`}
-                        </p>
-                    )}
+                    <div className={styles.meta}>
+                        <span>{episodic ? (isAnime ? `Episode ${resumeEpisode}` : `S${resumeSeason} · E${resumeEpisode}`) : `${Math.round(pct)}% watched`}</span>
+                    </div>
                 </div>
 
-                {/* Progress Bar */}
-                <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                {/* Progress: a rounded bar inset from the poster edges. */}
+                <div className="absolute bottom-3 left-3 right-3 h-[3px] overflow-hidden rounded-full bg-white/20">
                     <div
-                        className="h-full bg-violet-600 shadow-[0_0_10px_rgba(31,128,115,0.5)]"
+                        className="h-full rounded-full bg-violet-600 shadow-[0_0_10px_rgba(31,128,115,0.6)]"
                         style={{ width: `${pct}%` }}
                     />
                 </div>

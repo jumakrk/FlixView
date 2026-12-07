@@ -28,6 +28,12 @@
     margin-top: calc(var(--titlebar-height) * -1);
     padding-top: calc(clamp(56px, 8vh, 96px) + var(--titlebar-height));
     overflow: hidden;
+    /* The page behind is not one flat colour (the aurora glow tints it), so
+       fading the hero to --background alone leaves a faint seam where the
+       two meet. The last strip of the hero fades to transparent instead and
+       dissolves into whatever is behind it. Only shading sits in that strip. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
 }
 
 .backdrop {
@@ -54,7 +60,8 @@
     z-index: 3;
     width: 100%;
     max-width: min(820px, 68%);
-    padding: 0 5% clamp(20px, 4vh, 56px) 5%;
+    /* Clear of the faded strip at the very bottom of the hero (.hero mask). */
+    padding: 0 5% clamp(44px, 5.5vh, 68px) 5%;
 }
 
 /* The title block rises into place, one line after another. */
@@ -77,6 +84,117 @@
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Hero trailer (components/HeroTrailer).
+
+   The description (and tagline) fold away while a trailer plays. The details
+   sit at the bottom of the hero, so as it closes the logo, rating row and
+   buttons glide down together into the bottom-left corner.
+
+   - The fold is two layers, so nothing fights the hero's entrance animation
+     (which holds the outer wrapper at full opacity): the wrapper animates its
+     height (grid rows 1fr -> 0fr animates the real height of any text) and
+     the inner layer fades and drifts.
+   - Hiding: the text fades first, then the space closes. Showing: the space
+     opens first, then the text fades in, so text never overlaps moving parts.
+   - Moving the pointer over the playing trailer unfolds the description
+     again (trailerPeek); pausing brings it back too (trailerPlaying is off). */
+.overviewWrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.overviewInner {
+    min-height: 0;
+    overflow: hidden;
+    transition:
+        opacity 0.45s var(--ease-out) 0.3s,
+        transform 0.6s var(--ease-out) 0.25s,
+        filter 0.45s var(--ease-out) 0.3s;
+}
+
+.trailerPlaying .overviewWrap {
+    grid-template-rows: 0fr;
+    /* Close the space once the text has faded. */
+    transition-delay: 0.18s;
+}
+
+.trailerPlaying .overviewInner {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+    transition-duration: 0.3s, 0.4s, 0.3s;
+    transition-delay: 0s;
+}
+
+/* Pointer moving over the playing trailer: the details open again, and fold
+   once it rests or leaves (HeroTrailer decides, from pointer movement over
+   the whole hero rather than :hover on the details, which flickered: the
+   details moved out from under the pointer as they unfolded). */
+.trailerPlaying.trailerPeek .overviewWrap {
+    grid-template-rows: 1fr;
+    transition-delay: 0s;
+}
+
+.trailerPlaying.trailerPeek .overviewInner {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-duration: 0.45s, 0.6s, 0.45s;
+    transition-delay: 0.3s, 0.25s, 0.3s;
+}
+
+/* Clicks on empty space over the trailer reach it (pause / resume); the
+   details and buttons keep working, and hovering them counts. */
+.trailerPlaying .heroContent {
+    pointer-events: none;
+}
+
+.trailerPlaying .heroContent > * {
+    pointer-events: auto;
+}
+
+/* Much lighter shading over a playing trailer, for a brighter picture; the
+   side gradient, even this faint, plus the bottom fade keep the details
+   legible. */
+.overlay {
+    transition: opacity 0.8s var(--ease-out);
+}
+
+.trailerPlaying .overlay {
+    opacity: 0.38;
+}
+
+/* Details showing over the trailer: a touch more shading behind the text. */
+.trailerPlaying.trailerPeek .overlay {
+    opacity: 0.75;
+}
+
+/* The hero's bottom edge always melts into the page at full strength,
+   whatever the shading or the trailer are doing: an eased, many-stop fade
+   with no visible start or end. */
+.hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38%;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        to top,
+        var(--background) 0%,
+        rgba(4, 11, 10, 0.96) 10%,
+        rgba(4, 11, 10, 0.86) 22%,
+        rgba(4, 11, 10, 0.68) 36%,
+        rgba(4, 11, 10, 0.46) 52%,
+        rgba(4, 11, 10, 0.25) 68%,
+        rgba(4, 11, 10, 0.09) 84%,
+        rgba(4, 11, 10, 0) 100%
+    );
 }
 
 .logoContainer {
@@ -335,7 +453,7 @@
 
     .heroContent {
         max-width: 100%;
-        padding: 0 5% clamp(28px, 6vw, 40px) 5%;
+        padding: 0 5% clamp(44px, 8vw, 56px) 5%;
         text-align: center;
         margin: 0 auto;
     }

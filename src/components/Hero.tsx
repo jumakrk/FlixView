@@ -45,7 +45,6 @@ const textVariants = {
 
 function Hero({ movies }: HeroProps) {
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [paused, setPaused] = useState(false);
     const heroRef = useRef<HTMLDivElement>(null);
 
     // Parallax: the backdrop drifts down and the copy fades as the hero
@@ -62,13 +61,13 @@ function Hero({ movies }: HeroProps) {
         setCurrentIndex(((index % count) + count) % count);
     }, [count]);
 
-    // Autoplay, restarted whenever the slide changes and held while the
-    // pointer is over the hero.
+    // Autoplay, restarted whenever the slide changes. Hovering the hero does
+    // not hold or reset it: the countdown always runs.
     useEffect(() => {
-        if (paused || count < 2) return;
+        if (count < 2) return;
         const timer = setTimeout(() => goTo(currentIndex + 1), SLIDE_SECONDS * 1000);
         return () => clearTimeout(timer);
-    }, [paused, count, currentIndex, goTo]);
+    }, [count, currentIndex, goTo]);
 
     const touchStart = useRef<number | null>(null);
     const onTouchStart = (event: React.TouchEvent) => {
@@ -94,8 +93,6 @@ function Hero({ movies }: HeroProps) {
         <div
             ref={heroRef}
             className={styles.hero}
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
         >
@@ -259,9 +256,9 @@ function Hero({ movies }: HeroProps) {
                             >
                                 {index === currentIndex && (
                                     <span
-                                        key={`${item.id}-${paused}`}
+                                        key={item.id}
                                         className={styles.indicatorFill}
-                                        style={{ animationDuration: `${SLIDE_SECONDS}s`, animationPlayState: paused ? 'paused' : 'running' }}
+                                        style={{ animationDuration: `${SLIDE_SECONDS}s` }}
                                     />
                                 )}
                             </button>

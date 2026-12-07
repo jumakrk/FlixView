@@ -61,6 +61,8 @@ export default function CommandPalette() {
     const [results, setResults] = useState<Movie[]>([]);
     const [searching, setSearching] = useState(false);
     const [active, setActive] = useState(0);
+    /** Row under the pointer while searching (a highlight only: Enter follows the keyboard). */
+    const [hover, setHover] = useState(-1);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
 
@@ -126,7 +128,8 @@ export default function CommandPalette() {
                     if (found.anime[i] && merged.length < MAX_RESULTS) merged.push(found.anime[i]);
                 }
                 setResults(merged);
-                setActive(0);
+                // Nothing picked yet: Enter opens all results.
+                setActive(-1);
             } finally {
                 if (!cancelled) setSearching(false);
             }
@@ -214,7 +217,11 @@ export default function CommandPalette() {
         }
         return starts;
     }, [sections]);
-    const activeIndex = Math.min(active, Math.max(0, flat.length - 1));
+    // -1 while searching means no suggestion is picked: Enter then opens the
+    // full results page. Arrow keys or the mouse pick a suggestion.
+    const activeIndex = isSearch && active < 0 ? -1 : Math.min(Math.max(active, 0), Math.max(0, flat.length - 1));
+    const allResultsHref = `/search?q=${encodeURIComponent(query.trim())}`;
+    const enterGoesToAll = isSearch && activeIndex < 0;
 
     // Keep the highlighted row in view while arrowing through the list. Only
     // for the keyboard: hover highlights must never scroll the list, or they
@@ -233,10 +240,11 @@ export default function CommandPalette() {
             setActive((activeIndex + 1) % Math.max(1, flat.length));
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
-            setActive((activeIndex - 1 + flat.length) % Math.max(1, flat.length));
+            setActive(activeIndex < 0 ? flat.length - 1 : (activeIndex - 1 + flat.length) % Math.max(1, flat.length));
         } else if (event.key === 'Enter') {
             event.preventDefault();
-            flat[activeIndex]?.run();
+            if (enterGoesToAll) go(allResultsHref);
+            else flat[activeIndex]?.run();
         } else if (event.key === 'Escape') {
             event.preventDefault();
             close();
@@ -271,7 +279,7 @@ export default function CommandPalette() {
                                 <input
                                     ref={inputRef}
                                     value={query}
-                                    onChange={(event) => { setQuery(event.target.value); setActive(0); }}
+                                    onChange={(event) => { setQuery(event.target.value); setActive(event.target.value.trim().length >= 2 ? -1 : 0); }}
                                     onKeyDown={onInputKeyDown}
                                     placeholder="Search movies, shows and anime..."
                                     className="w-full bg-transparent text-lg font-medium text-white outline-none placeholder:text-white/40"
@@ -297,11 +305,15 @@ export default function CommandPalette() {
                                                     type="button"
                                                     data-index={index}
                                                     data-ripple
-                                                    onMouseMove={() => { if (index !== activeIndex) setActive(index); }}
+                                                    onMouseMove={() => {
+                                                        if (isSearch) { if (index !== hover) setHover(index); }
+                                                        else if (index !== activeIndex) setActive(index);
+                                                    }}
+                                                    onMouseLeave={() => setHover(-1)}
                                                     onClick={item.run}
                                                     className={cn(
                                                         'flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors',
-                                                        isActive ? 'bg-violet-500/25 text-white' : 'text-white/75'
+                                                        isActive ? 'bg-violet-500/25 text-white' : index === hover ? 'bg-white/[0.07] text-white' : 'text-white/75'
                                                     )}
                                                 >
                                                     {item.image !== undefined ? (
@@ -323,7 +335,7 @@ export default function CommandPalette() {
                                                             <Star size={12} fill="currentColor" />{item.rating.toFixed(1)}
                                                         </span>
                                                     ) : null}
-                                                    {isActive && <CornerDownLeft size={15} className="shrink-0 text-white/50" />}
+                                                    {(isActive || (enterGoesToAll && item.key === 'all-results')) && <CornerDownLeft size={15} className="shrink-0 text-white/50" />}
                                                 </button>
                                             );
                                         })}
@@ -337,11 +349,11 @@ export default function CommandPalette() {
 
                             <div className="flex items-center gap-4 border-t border-white/10 px-5 py-2.5 text-[11px] font-medium text-white/40">
                                 <span><kbd className="font-semibold text-white/60">↑↓</kbd> navigate</span>
-                                <span><kbd className="font-semibold text-white/60">Enter</kbd> open</span>
+                                <span><kbd className="font-semibold text-white/60">Enter</kbd> {enterGoesToAll ? 'all results' : 'open'}</span>
                                 {isSearch ? (
                                     <button
                                         type="button"
-                                        onClick={() => go(`/search?q=${encodeURIComponent(query.trim())}`)}
+                                        onClick={() => go(allResultsHref)}
                                         className="ml-auto rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11.5px] font-semibold text-white/75 transition-colors hover:bg-white/[0.1] hover:text-white"
                                     >
                                         See all results

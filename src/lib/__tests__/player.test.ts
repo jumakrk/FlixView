@@ -5,6 +5,7 @@ import {
     PLAYER_ACCENT_COLOR,
     PLAYER_BRAND,
     PLAYER_FONT,
+    PLAYER_SUBTITLE_LANGUAGE,
     PLAYER_UI_SCALE,
 } from '../player';
 
@@ -40,6 +41,19 @@ describe('buildPlayerUrl', () => {
         expect(url.searchParams.get('muted')).toBe('0');
     });
 
+    it('turns English subtitles on from the start on every route', () => {
+        expect(PLAYER_SUBTITLE_LANGUAGE).toBe('en');
+        const urls = [
+            buildPlayerUrl({ mediaId: 550 }),
+            buildPlayerUrl({ mediaId: 1399, type: 'tv', season: 1, episode: 1 }),
+            buildPlayerUrl({ mediaId: 21, type: 'anime', episode: 1 }),
+            buildPlayerUrl({ mediaId: 199, type: 'anime', isAnimeMovie: true }),
+        ];
+        for (const url of urls) {
+            expect(new URL(url).searchParams.get('sub')).toBe('en');
+        }
+    });
+
     it('leaves out options that are off by default or not wanted', () => {
         const url = new URL(buildPlayerUrl({ mediaId: 550 }));
         for (const name of ['brandLogo', 'watermark', 'controlBg', 'hide', 'mobileSheets', 'dub']) {
@@ -56,6 +70,7 @@ describe('buildPlayerUrl', () => {
         const url = new URL(buildPlayerUrl({ mediaId: 21, type: 'anime', episode: 150 }));
         expect(url.pathname).toBe('/embed/anilist/21/150');
         expect(url.searchParams.get('dub')).toBe('1');
+        expect(url.searchParams.get('sub')).toBe('en');
         expect(url.searchParams.get('brand')).toBe(PLAYER_BRAND);
     });
 

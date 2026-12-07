@@ -80,7 +80,16 @@
 .overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 45%, rgba(4, 11, 10, 0.55) 78%, rgba(4, 11, 10, 0.92) 100%);
+    /* Deep enough at the bottom for the title and details to sit straight
+       on the poster, with no panel behind them. */
+    background: linear-gradient(
+        180deg,
+        transparent 38%,
+        rgba(4, 11, 10, 0.28) 54%,
+        rgba(4, 11, 10, 0.66) 72%,
+        rgba(4, 11, 10, 0.9) 88%,
+        rgba(4, 11, 10, 0.97) 100%
+    );
     opacity: 0;
     transition: opacity 0.4s ease;
 }
@@ -104,32 +113,48 @@
     opacity: 1;
 }
 
-/* Frosted info panel that rises from the bottom. */
+/* Title and details straight on the poster's bottom fade. On hover they
+   rise in one after the other: title, then the details line. */
 .content {
     position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(12, 27, 24, 0.82), rgba(6, 16, 14, 0.92));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 
-.card:hover .content {
+.content > * {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease, transform 0.5s var(--ease-out);
+}
+
+.card:hover .content > * {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+}
+
+.card:hover .content > :nth-child(2) {
+    transition-delay: 0.06s;
+}
+
+/* Always shown (Continue Watching), above its progress bar. */
+.contentStatic {
+    bottom: 22px;
+}
+
+.contentStatic > * {
+    opacity: 1;
+    transform: none;
 }
 
 .title {
-    margin: 0 0 5px;
+    margin: 0 0 6px;
     color: var(--sand);
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 1.22;
+    letter-spacing: -0.005em;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -142,8 +167,20 @@
     align-items: center;
     gap: 8px;
     font-size: 11.5px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    color: rgba(240, 237, 228, 0.72);
+}
+
+/* A small dot between the rating and the year. */
+.meta > :nth-child(2)::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 7px 2px -1px;
+    border-radius: 50%;
+    background: rgba(240, 237, 228, 0.4);
+    vertical-align: middle;
 }
 
 .rating {
@@ -168,11 +205,15 @@
 
 .type {
     margin-left: auto;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border: 1px solid rgba(240, 237, 228, 0.22);
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(240, 237, 228, 0.75);
+    text-shadow: none;
 }
 
 /* Quick actions */

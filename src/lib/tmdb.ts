@@ -77,6 +77,7 @@ export interface MovieDetails extends Movie {
             name: string;
             site: string;
             type: string;
+            official?: boolean;
         }[];
     };
     images?: {

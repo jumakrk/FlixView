@@ -31,6 +31,13 @@ export const PLAYER_FONT = 'Outfit';
  */
 export const PLAYER_UI_SCALE = '1';
 
+/**
+ * Subtitles are switched on in this language when playback starts, until the
+ * viewer picks another track. VidRift's `sub` parameter takes an ISO 639-1
+ * code (two letters), so English is "en"; "eng" would be ignored.
+ */
+export const PLAYER_SUBTITLE_LANGUAGE = 'en';
+
 /** Origin the player is served from; also the postMessage target. */
 export const PLAYER_ORIGIN = 'https://embed.vidrift.net';
 
@@ -71,7 +78,8 @@ export function isTrustedPlayerOrigin(origin: string): boolean {
  * loading card, the app's font, sentence-case labels and controls sized like
  * the app's UI, with the default gradient behind them. Its own Back/Exit control replaces
  * the app's (vidrift:exit), and fullscreen is owned by the page (fs=parent) so
- * the next episode can load without leaving fullscreen.
+ * the next episode can load without leaving fullscreen. English subtitles are
+ * on from the start (sub=en), on every title, anime dubs included.
  *
  * There is no start-time parameter: resume positions are sent with
  * vidrift:resume once the iframe has loaded (see VideoPlayer).
@@ -95,6 +103,7 @@ export function buildPlayerUrl({
         autoplay: '1',
         muted: '0',
         fs: 'parent',
+        sub: PLAYER_SUBTITLE_LANGUAGE,
     });
 
     if (type === 'anime' && audio === 'dub') {

@@ -3,6 +3,34 @@
 User-facing notes, as published on each GitHub release. The developer's
 account of what changed and how is in [devlogs/](devlogs/README.md).
 
+## v0.1.21
+Trailers on every details page, subtitles from the start, cleaner cards and a smarter search.
+
+### 🎬 Trailers
+* Movie, series and anime pages now play the trailer behind the title, muted and with no clutter
+* Click the trailer or press Space to pause and resume, M to mute, and the X to close it
+* Watch it again anytime with the new "Watch trailer" button
+* The description steps aside while the trailer plays and comes back when you move your mouse
+
+### 💬 Subtitles
+* English subtitles are now on from the start when you play something
+
+### 🔎 Search
+* Press Enter to see all results for what you typed
+* Use the arrow keys to pick a suggestion first if you want to open it directly
+
+### ✨ A Cleaner Look
+* Posters now show the title, rating and year straight on the artwork, without the box around them
+* The progress bar on Continue Watching sits neatly inside the poster
+
+### 📶 Connection
+* Going offline now shows a small notice at the bottom instead of covering the whole app
+* You're told when you're back online
+
+### 🐞 Fixes
+* Hovering the home page banner no longer stops or resets its timer
+* Pressing Space on a details page no longer scrolls the page
+
 ## v0.1.20
 Smoother scrolling everywhere, a new Trending page, better filters and a fix for Mac updates.
 

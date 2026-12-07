@@ -14,6 +14,9 @@ import Image from 'next/image';
 import InteractionButtons from '@/components/InteractionButtons';
 import ExpandableDescription from '@/components/ExpandableDescription';
 import { Reveal } from '@/components/ui/Reveal';
+import HeroTrailer, { type TrailerPhase } from '@/components/HeroTrailer';
+import { pickTmdbTrailer } from '@/lib/youtube';
+import { cn } from '@/lib/utils';
 
 export default function DetailsClient({ id, type }: { id: string; type: string }) {
     const mediaType = (type === 'series' || type === 'tv') ? 'tv' : 'movie';
@@ -23,10 +26,14 @@ export default function DetailsClient({ id, type }: { id: string; type: string }
     const [similar, setSimilar] = useState<Movie[]>([]);
     const [logoPath, setLogoPath] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [trailerPhase, setTrailerPhase] = useState<TrailerPhase>('idle');
+    const [trailerPeek, setTrailerPeek] = useState(false);
 
     useEffect(() => {
         async function loadData() {
             setLoading(true);
+            setTrailerPhase('idle');
+            setTrailerPeek(false);
             try {
                 // Phase 1: Core Details
                 const [detailsData, creditsData, recommendationsData, logoResult] = await Promise.all([
@@ -110,10 +117,21 @@ export default function DetailsClient({ id, type }: { id: string; type: string }
         <div className={styles.detailsContainer}>
             <BackButton className={styles.backButton} />
             {/* Hero Section */}
-            <div className={styles.hero}>
+            <div className={cn(
+                styles.hero,
+                trailerPhase === 'playing' && styles.trailerPlaying,
+                trailerPeek && styles.trailerPeek,
+            )}>
                 <div
                     className={styles.backdrop}
                     style={{ backgroundImage: `url(${imageBaseUrl}${details.backdrop_path})` }}
+                />
+                {/* Keyed by title: a new page starts its own trailer. */}
+                <HeroTrailer
+                    key={`${mediaType}-${id}`}
+                    videoKey={pickTmdbTrailer(details.videos?.results)}
+                    onPhaseChange={setTrailerPhase}
+                    onPeekChange={setTrailerPeek}
                 />
                 <div className={styles.overlay} />
 
@@ -162,18 +180,24 @@ export default function DetailsClient({ id, type }: { id: string; type: string }
                         <span className={styles.badge}>{mediaType === 'tv' ? 'Series' : 'Movie'}</span>
                     </div>
 
-                    {isUpcoming && (
-                        <span className="inline-block mt-2 text-xs font-bold text-yellow-500 bg-yellow-500/10 px-2 py-1 rounded border border-yellow-500/20 uppercase tracking-widest">
-                            Upcoming Release
-                        </span>
-                    )}
+                    {/* Everything here steps aside while a trailer plays; the
+                        logo, the rating row and the buttons stay. */}
+                    <div className={styles.overviewWrap}>
+                        <div className={styles.overviewInner}>
+                            {isUpcoming && (
+                                <span className="inline-block mt-2 text-xs font-bold text-yellow-500 bg-yellow-500/10 px-2 py-1 rounded border border-yellow-500/20 uppercase tracking-widest">
+                                    Upcoming Release
+                                </span>
+                            )}
 
-                    {details.tagline && <p className={styles.tagline}>{details.tagline}</p>}
-                    <ExpandableDescription
-                        text={details.overview}
-                        title={details.title || details.name}
-                        className={styles.overview}
-                    />
+                            {details.tagline && <p className={styles.tagline}>{details.tagline}</p>}
+                            <ExpandableDescription
+                                text={details.overview}
+                                title={details.title || details.name}
+                                className={styles.overview}
+                            />
+                        </div>
+                    </div>
 
                     <div className={styles.mainActions}>
                         <div className="flex flex-col w-full max-w-md">
