@@ -561,15 +561,18 @@
   var macIntel = false;
   function assetFor(name) { return name === 'mac' && macIntel ? assets.macIntel : assets[name]; }
   function paintMacChoice() {
-    var pair = $('[data-mac-pair]');
-    if (!pair) return;
-    var arm = $('[data-download="mac"]', pair);
-    var intel = $('[data-download="macIntel"]', pair);
-    arm.classList.toggle('btn--sand', !macIntel);
-    arm.classList.toggle('btn--ghost', macIntel);
-    intel.classList.toggle('btn--sand', macIntel);
-    intel.classList.toggle('btn--ghost', !macIntel);
-    if (macIntel) pair.insertBefore(intel, arm);
+    var cards = $('[data-mac-cards]');
+    if (!cards) return;
+    var arm = $('[data-mac-card="arm"]', cards);
+    var intel = $('[data-mac-card="intel"]', cards);
+    [[arm, !macIntel], [intel, macIntel]].forEach(function (pair) {
+      var card = pair[0], picked = pair[1];
+      var btn = $('.dl__btn', card);
+      card.classList.toggle('is-picked', picked);
+      btn.classList.toggle('btn--sand', picked);
+      btn.classList.toggle('btn--ghost', !picked);
+    });
+    if (macIntel) cards.insertBefore(intel, arm);
   }
 
   var formatSize = function (b) { return b ? Math.round(b / 1048576) + ' MB' : ''; };

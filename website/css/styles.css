@@ -1026,9 +1026,30 @@ code { font-family: var(--mono); font-size: 0.9em; color: var(--mint); }
 .dl__name { font-size: clamp(26px, 3vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 .dl__req { margin-top: 8px; color: var(--text-2); }
 .dl__btn { margin-top: 28px; }
-/* Two downloads side by side (macOS: Apple Silicon and Intel). */
-.dl__pair { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.dl__pair .dl__btn { margin-top: 0; }
+/* macOS: one card per chip (Apple Silicon, Intel). The card for the
+   visitor's Mac is picked when the browser can tell, Apple Silicon otherwise. */
+.dl__macs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.dl__mac {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.22);
+  transition: border-color 0.35s, background 0.35s, transform 0.35s var(--ease);
+}
+.dl__mac:hover { transform: translateY(-2px); border-color: rgba(240, 237, 228, 0.28); }
+.dl__mac.is-picked {
+  border-color: rgba(140, 194, 184, 0.45);
+  background: linear-gradient(180deg, rgba(0, 71, 65, 0.42), rgba(0, 0, 0, 0.2));
+  box-shadow: inset 0 1px 0 rgba(240, 237, 228, 0.08), 0 20px 40px -26px rgba(0, 71, 65, 0.9);
+}
+.dl__macChip { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mint); }
+.dl__macName { margin-top: 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--sand); }
+.dl__macReq { flex: 1; margin-top: 6px; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.dl__mac .dl__btn { width: 100%; margin-top: 18px; }
+.dl__mac .dl__file { margin-top: 10px; font-size: 12px; text-align: center; }
 .dl__hint { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--text-3); max-width: 46ch; }
 .dl__hint b { color: var(--text-2); font-weight: 600; }
 .dl__file { margin-top: 12px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; word-break: break-all; }
@@ -1339,6 +1360,7 @@ code { font-family: var(--mono); font-size: 0.9em; color: var(--mint); }
   .dl__tabs button { padding: 12px 4px; font-size: 14px; gap: 7px; }
   .dl__tabs svg { width: 17px; height: 17px; }
   .dl__btn { width: 100%; }
+  .dl__macs { grid-template-columns: minmax(0, 1fr); }
   .finale__mosaic { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .footer__base { flex-direction: column; }
 }
